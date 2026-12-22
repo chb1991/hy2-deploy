@@ -1,0 +1,41 @@
+{
+  "name": "Loon Blue",
+  "icons": [
+    {
+      "name": "Globe.png",
+      "url": "https://raw.githubusercontent.com/chb1991/hy2-deploy/loon-icons/icons/0.png"
+    },
+    {
+      "name": "Switch.png",
+      "url": "https://raw.githubusercontent.com/chb1991/hy2-deploy/loon-icons/icons/1.png"
+    },
+    {
+      "name": "Tailscale.png",
+      "url": "https://raw.githubusercontent.com/chb1991/hy2-deploy/loon-icons/icons/2.png"
+    },
+    {
+      "name": "Home.png",
+      "url": "https://raw.githubusercontent.com/chb1991/hy2-deploy/loon-icons/icons/3.png"
+    },
+    {
+      "name": "Router.png",
+      "url": "https://raw.githubusercontent.com/chb1991/hy2-deploy/loon-icons/icons/4.png"
+    },
+    {
+      "name": "Buildings.png",
+      "url": "https://raw.githubusercontent.com/chb1991/hy2-deploy/loon-icons/icons/5.png"
+    },
+    {
+      "name": "BPB.png",
+      "url": "https://raw.githubusercontent.com/chb1991/hy2-deploy/loon-icons/icons/bpb.png"
+    },
+    {
+      "name": "Cloudflare.png",
+      "url": "https://raw.githubusercontent.com/chb1991/hy2-deploy/loon-icons/icons/cloudflare.png"
+    },
+    {
+      "name": "Local.png",
+      "url": "https://raw.githubusercontent.com/chb1991/hy2-deploy/loon-icons/icons/local.png"
+    }
+  ]
+}
