@@ -1,0 +1,32 @@
+#!name=CHB 开屏精简版
+#!desc=仅针对指定启动请求，需 HTTPS 解密。无远程脚本，无分流修改。
+#!version=1.0
+# 接口参考 github.com/fmz200/wool_scripts 与 github.com/memoryttt/shadowrocket-adblock
+[URL Rewrite]
+# 飞猫管家，接口原拼写为 welecome
+^https:\/\/app\.flymodem\.com\.cn\/Appapi\/Public\/welecome\/?(\?|$) - reject
+# 高德地图
+^https?:\/\/amap-aos-info-nogw\.amap\.com\/ws\/aos\/alimama\/splash_screen_rt\/?(\?|$) - reject
+
+[Map Local]
+# 闲鱼
+^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlecommerce\.splash\.ads(\/|\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+# 微博
+^https?:\/\/bootpreload\.uve\.weibo\.com\/v\d+\/ad\/preload\/?(\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+[Body Rewrite]
+# 淘宝，仅处理开屏容器中的广告列表
+http-response-jq ^https:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.taobao\.wireless\.home\.splash\.awesome\.get(\/|\?|$) '. as $original | try ((.data.containers.splash_home_base.base.sections[]?.bizData["taobao-splash"].data | select(type=="array")) = []) catch $original'
+# 京东
+http-response-jq ^https:\/\/api\.m\.jd\.com\/client\.action\?([^&#]*&)*functionId=start(&|$) 'if (.images? | type)=="array" then .images=[] | if has("showTimesDaily") then .showTimesDaily=0 else . end else . end'
+# 酷安
+http-response-jq ^https:\/\/api\.coolapk\.com\/v6\/main\/init\/?(\?|$) 'if (.data? | type)=="array" then .data |= map(select(.entityId? != 945)) else . end'
+# 哔哩哔哩
+http-response-jq ^https:\/\/app\.bilibili\.com\/x\/v2\/splash\/(list|show|event\/list2)\/?(\?|$) 'if (.data? | type)=="object" then .data |= with_entries(if (.key=="show" or .key=="event_list") and (.value|type)=="array" then .value=[] else . end) else . end'
+# 小米音箱
+http-response-jq ^https:\/\/hd\.mina\.mi\.com\/splashscreen\/alert\/?(\?|$) 'if (.data? | type)=="array" then .data=[] else . end'
+# 什么值得买
+http-response-jq ^https:\/\/app-api\.smzdm\.com\/util\/loading\/?(\?|$) 'if type=="object" then del(.data) else . end'
+
+[MITM]
+hostname = %APPEND% app.flymodem.com.cn, amap-aos-info-nogw.amap.com, acs.m.goofish.com, bootpreload.uve.weibo.com, guide-acs.m.taobao.com, api.m.jd.com, api.coolapk.com, app.bilibili.com, hd.mina.mi.com, app-api.smzdm.com
