@@ -36,6 +36,10 @@
     {
       "name": "Local.png",
       "url": "https://raw.githubusercontent.com/chb1991/hy2-deploy/loon-icons/icons/local.png"
+    },
+    {
+      "name": "GitHub.png",
+      "url": "https://raw.githubusercontent.com/chb1991/hy2-deploy/loon-icons/icons/github.png"
     }
   ]
 }
