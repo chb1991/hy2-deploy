@@ -1,12 +1,23 @@
 #!name=CHB 开屏精简版
-#!desc=仅针对指定启动请求，需 HTTPS 解密。无远程脚本，无分流修改。
-#!version=1.0
+#!desc=V2.0 · 开屏过滤，需 HTTPS 解密。保留搜索、订单与分流配置。
+#!version=2.0
 # 接口参考 github.com/fmz200/wool_scripts 与 github.com/memoryttt/shadowrocket-adblock
 [URL Rewrite]
 # 飞猫管家，接口原拼写为 welecome
 ^https:\/\/app\.flymodem\.com\.cn\/Appapi\/Public\/welecome\/?(\?|$) - reject
 # 高德地图
 ^https?:\/\/amap-aos-info-nogw\.amap\.com\/ws\/aos\/alimama\/splash_screen_rt\/?(\?|$) - reject
+# 中国联通，仅启动广告
+^https?:\/\/m\.client\.10010\.com\/uniAdmsInterface\/getWelcomeAd\/?(\?|$) - reject
+^https?:\/\/m\.client\.10010\.com\/mobileService\/(activity|customer)\/get_startadv(\.htm)?\/?(\?|$) - reject
+# 网易云音乐，仅 loading/current
+^https?:\/\/(interface[139]?|ipv4)\.music\.163\.com\/x?e?api\/ad\/loading\/current\/?(\?|$) - reject
+# 虎牙，仅在广告素材 URL 带开屏标记时阻断
+^https?:\/\/(business\.msstatic\.com\/advertiser\/material|cdnfile1\.msstatic\.com\/cdnfile\/appad)(\/|\?)([^#]*[\/?&=_-])?(splash|launch_ad|open_screen)([.\/?&=_-]|$) - reject
+# 腾讯文档，共享广告接口须同时标明文档和开屏
+^https:\/\/(tianshu\.qq\.com\/open|h5\.qzone\.qq\.com\/p\/adboss\/api\/json)\/ts_access\/GetAds\?(?=[^#]*\b(qqdocs|txdocs|docs\.qq\.com)\b)(?=[^#]*\b(splash|open_screen|launch_ad)\b) - reject
+# 百度网盘，限定开屏素材
+^https:\/\/issuecdn\.baidupcs\.com\/issue\/netdisk\/([^?#]*\/)?splash([_.\/?-]|$) - reject
 
 [Map Local]
 # 闲鱼
@@ -27,6 +38,15 @@ http-response-jq ^https:\/\/app\.bilibili\.com\/x\/v2\/splash\/(list|show|event\
 http-response-jq ^https:\/\/hd\.mina\.mi\.com\/splashscreen\/alert\/?(\?|$) 'if (.data? | type)=="array" then .data=[] else . end'
 # 什么值得买
 http-response-jq ^https:\/\/app-api\.smzdm\.com\/util\/loading\/?(\?|$) 'if type=="object" then del(.data) else . end'
+# 中国移动，仅处理已存在的启动字段
+http-response-jq ^https:\/\/(client\.app\.coc|clientaccess)\.10086\.cn\/biz-orange\/DN\/init\/startInit\/?(\?|$) 'if (.rspBody? | type)=="object" then .rspBody |= (if has("startImgurl") then .startImgurl="" else . end | if has("sdkAdWaitTime") then .sdkAdWaitTime=-1 else . end) else . end'
+# 铁路12306，仅处理带跳过计时的广告响应，保留其他广告位
+http-response-jq ^https:\/\/ad\.12306\.cn\/ad\/ser\/getAdList\/?(\?|$) 'if (.materialsList? | type)=="array" and (.advertParam?.skipTime? | type)=="number" and ((.placementNo // "0007")=="0007") then .materialsList=[] | .advertParam.skipTime=0 else . end'
+# 淘宝，仅开屏场景视频，保留商品视频
+http-response-jq ^https:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.taobao\.cloudvideo\.video\.query(\/|\?|$) 'if (.data? | type)=="object" and ((.data.scene // .data.bizCode // "") | tostring | ascii_downcase | test("^(taobao-splash|splash|splash_home_base)$")) then .data |= with_entries(if (.key=="resources" or .key=="caches") and (.value|type)=="array" then .value=[] else . end) else . end'
+# 百度网盘与123云盘，仅按明确开屏字段过滤，不阻断配置接口
+http-response-jq ^https:\/\/pan\.baidu\.com\/api\/(getsyscfg|getconfig)\/?(\?|$) '. as $orig | try ((.. | objects | select(has("splash_ad") or has("open_screen_ad") or has("launch_ad") or has("splash_advertise_config") or has("boot_advertise_config"))) |= del(.splash_ad,.open_screen_ad,.launch_ad,.splash_advertise_config,.boot_advertise_config)) catch $orig'
+http-response-jq ^https:\/\/www\.123pan\.com\/api\/config\/get\/?(\?|$) '. as $orig | try ((.. | objects | select(has("splash_ad") or has("open_screen_ad") or has("launch_ad") or has("splash_advertise_config") or has("boot_advertise_config"))) |= del(.splash_ad,.open_screen_ad,.launch_ad,.splash_advertise_config,.boot_advertise_config)) catch $orig'
 
 [MITM]
-hostname = %APPEND% app.flymodem.com.cn, amap-aos-info-nogw.amap.com, acs.m.goofish.com, bootpreload.uve.weibo.com, guide-acs.m.taobao.com, api.m.jd.com, api.coolapk.com, app.bilibili.com, hd.mina.mi.com, app-api.smzdm.com
+hostname = %APPEND% app.flymodem.com.cn, amap-aos-info-nogw.amap.com, acs.m.goofish.com, bootpreload.uve.weibo.com, guide-acs.m.taobao.com, api.m.jd.com, api.coolapk.com, app.bilibili.com, hd.mina.mi.com, app-api.smzdm.com, m.client.10010.com, interface.music.163.com, interface1.music.163.com, interface3.music.163.com, interface9.music.163.com, ipv4.music.163.com, business.msstatic.com, cdnfile1.msstatic.com, tianshu.qq.com, h5.qzone.qq.com, issuecdn.baidupcs.com, client.app.coc.10086.cn, clientaccess.10086.cn, ad.12306.cn, pan.baidu.com, www.123pan.com
